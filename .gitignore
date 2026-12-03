@@ -45,7 +45,6 @@ target/
 integration_test
 test_driver
 AGENTS.md
-test
 
 key.properties
 **/*.keystore

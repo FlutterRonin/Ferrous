@@ -50,9 +50,13 @@ class _MatchCandidate {
 class HtmlTtsHighlightHelper {
   static const String ttsHighlightTag = 'tts-highlight';
 
-  static final RegExp _wordCharRegex = RegExp(r'[\p{L}\p{N}]', unicode: true);
+  static final RegExp _wordCharRegex = RegExp(r'[\p{L}\p{M}\p{N}]', unicode: true);
 
   static bool _isWordChar(String char) => _wordCharRegex.hasMatch(char);
+
+  /// Sentence terminators, including Khmer KHAN (។) and BARIYOOSAN (៕).
+  static bool _isSentenceBoundaryChar(String ch) =>
+      ch == '.' || ch == '?' || ch == '!' || ch == '\n' || ch == '\u17D4' || ch == '\u17D5';
 
   static bool _isInternalConnector(String char) {
     return char == "'" || char == '’' || char == '‘' || char == '-' || char == '\u2011';
@@ -357,13 +361,13 @@ class HtmlTtsHighlightHelper {
             var bStart = winIdx;
             while (bStart > 0) {
               final ch = flatLower[bStart - 1];
-              if (ch == '.' || ch == '?' || ch == '!' || ch == '\n') break;
+              if (_isSentenceBoundaryChar(ch)) break;
               bStart--;
             }
             var bEnd = winIdx + windowText.length;
             while (bEnd < flatLower.length) {
               final ch = flatLower[bEnd];
-              if (ch == '.' || ch == '?' || ch == '!' || ch == '\n') {
+              if (_isSentenceBoundaryChar(ch)) {
                 bEnd++;
                 break;
               }
@@ -406,7 +410,7 @@ class HtmlTtsHighlightHelper {
     if (textNodes.isEmpty) return html;
 
     final strippedWord = expectedWord?.replaceAll(
-      RegExp(r'^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$', unicode: true),
+      RegExp(r'^[^\p{L}\p{M}\p{N}]+|[^\p{L}\p{M}\p{N}]+$', unicode: true),
       '',
     );
     final query = (strippedWord != null && strippedWord.isNotEmpty)
@@ -414,11 +418,11 @@ class HtmlTtsHighlightHelper {
         : expectedWord;
 
     final cleanPrevWord = prevWord?.replaceAll(
-      RegExp(r'^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$', unicode: true),
+      RegExp(r'^[^\p{L}\p{M}\p{N}]+|[^\p{L}\p{M}\p{N}]+$', unicode: true),
       '',
     );
     final cleanNextWord = nextWord?.replaceAll(
-      RegExp(r'^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$', unicode: true),
+      RegExp(r'^[^\p{L}\p{M}\p{N}]+|[^\p{L}\p{M}\p{N}]+$', unicode: true),
       '',
     );
 

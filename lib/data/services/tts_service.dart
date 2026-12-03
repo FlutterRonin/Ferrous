@@ -3,6 +3,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:ferrous/core/utils/performance.dart';
+import 'package:ferrous/core/utils/tts_language.dart';
 import 'package:ferrous/core/services/diagnostic_logger.dart';
 import 'package:ferrous/src/rust/api/tts_text.dart';
 
@@ -68,6 +69,15 @@ class TtsService extends ChangeNotifier {
   // Can resume if paused and has chunks to speak
   bool get canResume => _state == TtsState.paused && _chunks.isNotEmpty;
 
+  // Language: chosen per speak() call from the script of the text.
+  String _language = TtsLanguage.english;
+  String get language => _language;
+
+  /// Set when the language detected for the current text has no voice installed
+  /// on the device (e.g. Khmer text but no km-KH voice). Null when the voice is fine.
+  String? _missingVoiceLanguage;
+  String? get missingVoiceLanguage => _missingVoiceLanguage;
+
   // Rate control
   double _rate = 0.8;
   double get rate => _rate;
@@ -96,7 +106,7 @@ class TtsService extends ChangeNotifier {
   }
 
   Future<void> _init() async {
-    await _flutterTts.setLanguage('en-US');
+    await _flutterTts.setLanguage(_language);
     await _flutterTts.setSpeechRate(_engineRate());
     await _flutterTts.setVolume(1.0);
     await _flutterTts.setPitch(1.0);
@@ -476,6 +486,8 @@ class TtsService extends ChangeNotifier {
       _stopRequested = false;
       _nativeProgressReceived = false;
 
+      await _applyLanguageFor(normalized);
+
       // Compute word highlights using Rust FFI
       try {
         _highlightData = await precomputeTextHighlights(text: normalized);
@@ -501,6 +513,40 @@ class TtsService extends ChangeNotifier {
 
       _setState(TtsState.playing);
     }, metadata: {'text_length': text.length});
+  }
+
+  /// Switches the engine to the language that matches [text] and records whether a
+  /// voice for it is installed, so the UI can tell the user instead of reading the
+  /// text with a voice for another language.
+  Future<void> _applyLanguageFor(String text) async {
+    final target = TtsLanguage.detect(text);
+    final available = await _isLanguageAvailable(target);
+    final missing = available ? null : target;
+    if (missing != _missingVoiceLanguage) {
+      _missingVoiceLanguage = missing;
+      if (missing != null) {
+        DiagnosticLogger.instance.log('TTS', 'No installed voice for $missing');
+      }
+      if (!_disposed) notifyListeners();
+    }
+    if (target == _language) return;
+    try {
+      // Still switch when the voice is missing: some engines fetch a network voice.
+      await _flutterTts.setLanguage(target);
+      _language = target;
+    } catch (e) {
+      debugPrint('TTS: setLanguage($target) failed: $e');
+    }
+  }
+
+  Future<bool> _isLanguageAvailable(String language) async {
+    try {
+      final result = await _flutterTts.isLanguageAvailable(language);
+      return result == true || result == 1;
+    } catch (_) {
+      // Unknown on this platform: assume available rather than show a false warning.
+      return true;
+    }
   }
 
   Future<bool> _speakChunk(String chunk) async {

@@ -1373,7 +1373,8 @@ class SafeScreenPaginator {
       if (splitLength < remainingText.length && splitLength > lineStartInRemaining) {
         final prevChar = remainingText[splitLength - 1];
         final nextChar = remainingText[splitLength];
-        final isWordChar = RegExp(r'[\w\u00C0-\u024F]');
+        // Unicode-aware: \p{M} keeps Khmer/Indic vowel signs and subscripts with their base.
+        final isWordChar = RegExp(r'[\p{L}\p{M}\p{N}_]', unicode: true);
         if (isWordChar.hasMatch(prevChar) && isWordChar.hasMatch(nextChar)) {
           // Mid-word cut! Retreat to start of word unless the word exceeds the entire line
           final wb = textPainter.getWordBoundary(TextPosition(offset: splitLength - 1));

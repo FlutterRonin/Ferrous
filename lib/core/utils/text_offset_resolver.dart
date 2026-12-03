@@ -2,7 +2,7 @@
 /// to the exact character offset in the raw chapter text.
 class TextOffsetResolver {
   static final RegExp _wordTokenRegex = RegExp(
-    r"[\p{L}\p{N}]+(?:['’\-][\p{L}\p{N}]+)*",
+    r"[\p{L}\p{M}\p{N}]+(?:['’\-][\p{L}\p{M}\p{N}]+)*",
     unicode: true,
   );
 
@@ -119,7 +119,7 @@ class TextOffsetResolver {
 
     // 4. Tier 2: Strict Unicode Word-Boundary Search Near Anchor
     final boundaryPattern = RegExp(
-      r'(?<![\p{L}\p{N}])(' + _softHyphenTolerantPattern(targetWord) + r')(?![\p{L}\p{N}])',
+      r'(?<![\p{L}\p{M}\p{N}])(' + _softHyphenTolerantPattern(targetWord) + r')(?![\p{L}\p{M}\p{N}])',
       unicode: true,
     );
 
@@ -166,7 +166,7 @@ class TextOffsetResolver {
     required int windowEnd,
     required int expectedOffset,
   }) {
-    const sep = r'[^\p{L}\p{N}]+';
+    const sep = r'[^\p{L}\p{M}\p{N}]+';
     final beforeWords = [
       for (var i = startIdx; i < targetIdx; i++)
         _softHyphenTolerantPattern(tokens[i].group(0)!),
