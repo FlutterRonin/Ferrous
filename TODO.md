@@ -73,15 +73,15 @@ Tick items as you go: `- [ ]` → `- [x]`.
 
 ## P1: Privacy and security
 
-- [ ] **The README's "zero telemetry / fully offline" claim is false.** Pick one route: make the network use optional, or reword the README.
-  - [ ] Automatic GitHub update check on every launch: make it opt-in or add a setting. [app_shell.dart:36-47](lib/app/app_shell.dart#L36-L47)
-  - [ ] `google_fonts` downloads fonts at runtime: bundle the fonts and set `GoogleFonts.config.allowRuntimeFetching = false`.
-  - [ ] TXT Mermaid blocks are sent to mermaid.ink: remove this or make it opt-in. [txt.rs:218,388](rust/src/api/txt.rs#L218)
-- [ ] ✔ **Hard-coded release keystore password `ferrous_release_key`.** Remove the fallback, read it from key.properties or env, and rotate the key if it is the real one. [build.gradle:44-48](android/app/build.gradle#L44-L48)
-- [ ] **The stats script retries without TLS verification while sending `GITHUB_TOKEN`.** [update_downloads_graph.py:47-49](scripts/update_downloads_graph.py#L47-L49)
-- [ ] **TXT list prefixes and DOCX image `Target` values go into HTML unescaped.** [txt.rs:343-348](rust/src/api/txt.rs#L343-L348), [docx.rs:126-133](rust/src/api/docx.rs#L126-L133)
-- [ ] **The dictionary URL inserts the word without encoding it** (`Uri.encodeComponent`), and the request has no timeout. [dictionary_repository.dart:15](lib/data/repositories/dictionary_repository.dart#L15)
-- [ ] **The log sanitiser doesn't redact `content://` storage URIs.** [diagnostic_logger.dart:37-49](lib/core/services/diagnostic_logger.dart#L37-L49)
+- [x] **The README's "zero telemetry / fully offline" claim is false.** Pick one route: make the network use optional, or reword the README.
+  - [x] Automatic GitHub update check on every launch: make it opt-in or add a setting. [app_shell.dart:36-47](lib/app/app_shell.dart#L36-L47)
+  - [x] `google_fonts` downloads fonts at runtime: interface fonts are now bundled (weights 400–700); reader fonts still download on demand, as decided, and the README says so.
+  - [x] TXT Mermaid blocks are sent to mermaid.ink: remove this or make it opt-in. [txt.rs:218,388](rust/src/api/txt.rs#L218)
+- [x] ✔ **Hard-coded release keystore password `ferrous_release_key`.** Removed; Gradle now reads `KEYSTORE_PASSWORD` / `KEY_ALIAS` / `KEY_PASSWORD` from env or key.properties. If this is the real keystore, change its *password* (`keytool -storepasswd`) — never rotate the *key*, which would break updates for existing installs. [build.gradle:44-48](android/app/build.gradle#L44-L48)
+- [x] **The stats script retries without TLS verification while sending `GITHUB_TOKEN`.** [update_downloads_graph.py:47-49](scripts/update_downloads_graph.py#L47-L49)
+- [x] **TXT list prefixes and DOCX image `Target` values go into HTML unescaped.** [txt.rs:343-348](rust/src/api/txt.rs#L343-L348), [docx.rs:126-133](rust/src/api/docx.rs#L126-L133)
+- [x] **The dictionary URL inserts the word without encoding it** (`Uri.encodeComponent`), and the request has no timeout. [dictionary_repository.dart:15](lib/data/repositories/dictionary_repository.dart#L15)
+- [x] **The log sanitiser doesn't redact `content://` storage URIs.** [diagnostic_logger.dart:37-49](lib/core/services/diagnostic_logger.dart#L37-L49)
 
 ## P2: CI and release
 

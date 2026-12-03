@@ -86,7 +86,11 @@ Precompiled Android packages (APKs) are available on the [GitHub Releases](https
 Ferrous Reader is an open-source, offline-first mobile reading application designed for speed, minimal resource consumption, and granular typography control. By combining a reactive **Flutter** front-end (`package:ferrous`) with a high-throughput **Rust** engine (`crate:rust_lib_ferrous`) via `flutter_rust_bridge` (v2), Ferrous offloads computationally intensive workloads—such as PDFium rendering, full-storage indexing, archive decompression, and sentence tokenization—to background native threads, keeping UI animations and page interactions fluid at 120Hz.
 
 > [!NOTE]
-> Ferrous is fully offline. It operates with zero telemetry, zero analytics, and persists all library metadata, reading locations, themes, and annotations locally on the device using Hive.
+> Ferrous has no telemetry, no analytics and no accounts. All library metadata, reading locations, themes, and annotations stay on the device in a local Hive database.
+>
+> Reading works fully offline. The app only goes online for:
+> - **An update check** against GitHub Releases at launch. You can turn it off in **Settings › Check for Updates on Launch**.
+> - **Reader fonts** that you pick in the reader's text settings, downloaded once from Google Fonts and then cached. Interface fonts are bundled with the app.
 
 ---
 
@@ -117,9 +121,8 @@ Experience Ferrous Reader's tactile 120Hz interface, native typography engine, a
 - **Hardware-Accelerated PDF Engine**: Powered by Google PDFium via `pdfium-render`, generating thread-safe native texture bitmaps directly for continuous scrolling, rapid page flipping, and automatic whitespace detection.
 - **Native Comic & Manga Reader**: Direct Rust JPEG decoding (`jpeg-decoder`) with zero-cost chunk conversions, streaming ZIP/RAR (`unrar-rs`) extraction with pure-Rust crypto, interactive scrubber, and adaptive edge-color letterboxing.
 - **Synchronized Text-to-Speech (TTS)**: Multi-threaded text segmentation with sentence-lock tracking, 3 customizable highlight styles (`softPill`, `underline`, `classicClean`), adjustable speech rate and pitch, and non-blocking background workers.
-- **Instant Dictionary Lookup**: Built-in word definitions via the Free Dictionary API directly from the reader text selection toolbar.
 - **Blazing Fast File Indexing**: Scans device storage and Android Scoped Storage (SAF) trees in seconds via parallel directory traversal in Rust (`walkdir`).
-- **Privacy-First Offline Architecture**: Zero telemetry, zero analytics, private local Hive database persistence, and built-in diagnostic logging with clipboard export for frictionless bug reporting.
+- **Privacy-First Architecture**: No telemetry or analytics, private local Hive database persistence, and built-in diagnostic logging (storage paths and URIs redacted) with clipboard export for bug reports. The only network use is an optional update check and downloading reader fonts you choose.
 
 ---
 

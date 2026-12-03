@@ -27,11 +27,9 @@ def fetch_releases():
     if token:
         headers["Authorization"] = f"Bearer {token}"
     
-    # SSL context with fallback for local environments lacking root certificates
-    try:
-        ctx = ssl.create_default_context()
-    except Exception:
-        ctx = ssl._create_unverified_context()
+    # Always verify TLS: the request carries GITHUB_TOKEN, so it must never be sent
+    # over an unverified connection. Fix missing local CA certs instead of bypassing them.
+    ctx = ssl.create_default_context()
 
     all_releases = []
     page = 1
@@ -42,12 +40,7 @@ def fetch_releases():
         req = urllib.request.Request(url, headers=headers)
         
         try:
-            try:
-                resp = urllib.request.urlopen(req, context=ctx)
-            except (ssl.SSLError, urllib.error.URLError):
-                ctx = ssl._create_unverified_context()
-                resp = urllib.request.urlopen(req, context=ctx)
-            
+            resp = urllib.request.urlopen(req, context=ctx, timeout=30)
             with resp:
                 raw = resp.read()
                 if resp.info().get("Content-Encoding") == "gzip":

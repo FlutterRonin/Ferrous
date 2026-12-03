@@ -16,6 +16,27 @@ fn get_rid_regex() -> &'static Regex {
     RID_REGEX.get_or_init(|| Regex::new(r#"rId\d+"#).unwrap())
 }
 
+/// Builds the `<img>` tag for a relationship [target] inside the extracted media folder.
+///
+/// The target comes from the document, so it is untrusted: it is escaped before going
+/// into HTML, and targets that try to leave the media folder (`..`) or point elsewhere
+/// (`http:`, `file:` …) are dropped instead of rendered.
+fn image_html(media_dir: &str, target: &str) -> String {
+    let clean_target = target.trim_start_matches('/');
+    if clean_target.contains("..") || clean_target.contains(':') {
+        return String::new();
+    }
+    let img_path = if clean_target.starts_with("word/") {
+        format!("{}/{}", media_dir, clean_target)
+    } else {
+        format!("{}/word/{}", media_dir, clean_target)
+    };
+    format!(
+        "<img src=\"file://{}\" style=\"max-width: 100%; display: block; margin: 16px auto;\" />",
+        escape_html(&img_path)
+    )
+}
+
 fn escape_html(text: &str) -> String {
     text.replace('&', "&amp;")
         .replace('<', "&lt;")
@@ -122,16 +143,7 @@ fn parse_run_json_to_html(
                     if let Some(mat) = get_rid_regex().find(&drawing_str) {
                         let rid = mat.as_str();
                         if let Some(target) = rels_map.get(rid) {
-                            let clean_target = target.trim_start_matches('/');
-                            let img_path = if clean_target.starts_with("word/") {
-                                format!("{}/{}", media_dir, clean_target)
-                            } else {
-                                format!("{}/word/{}", media_dir, clean_target)
-                            };
-                            text_content.push_str(&format!(
-                                "<img src=\"file://{}\" style=\"max-width: 100%; display: block; margin: 16px auto;\" />",
-                                img_path
-                            ));
+                            text_content.push_str(&image_html(media_dir, target));
                         }
                     }
                 }
@@ -142,16 +154,7 @@ fn parse_run_json_to_html(
                         if let Some(mat) = get_rid_regex().find(&drawing_str) {
                             let rid = mat.as_str();
                             if let Some(target) = rels_map.get(rid) {
-                                let clean_target = target.trim_start_matches('/');
-                                let img_path = if clean_target.starts_with("word/") {
-                                    format!("{}/{}", media_dir, clean_target)
-                                } else {
-                                    format!("{}/word/{}", media_dir, clean_target)
-                                };
-                                text_content.push_str(&format!(
-                                    "<img src=\"file://{}\" style=\"max-width: 100%; display: block; margin: 16px auto;\" />",
-                                    img_path
-                                ));
+                                text_content.push_str(&image_html(media_dir, target));
                             }
                         }
                     }
@@ -219,16 +222,7 @@ fn parse_paragraph_to_html(
                             if let Some(mat) = get_rid_regex().find(&drawing_debug) {
                                 let rid = mat.as_str();
                                 if let Some(target) = rels_map.get(rid) {
-                                    let clean_target = target.trim_start_matches('/');
-                                    let img_path = if clean_target.starts_with("word/") {
-                                        format!("{}/{}", media_dir, clean_target)
-                                    } else {
-                                        format!("{}/word/{}", media_dir, clean_target)
-                                    };
-                                    text_content.push_str(&format!(
-                                        "<img src=\"file://{}\" style=\"max-width: 100%; display: block; margin: 16px auto;\" />",
-                                        img_path
-                                    ));
+                                    text_content.push_str(&image_html(media_dir, target));
                                 }
                             }
                         }
@@ -693,4 +687,26 @@ pub fn read_docx_to_html(path: String) -> Result<String> {
 
     html_output.push_str("</div>");
     Ok(html_output)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::image_html;
+
+    #[test]
+    fn image_target_is_escaped() {
+        let html = image_html("/media", "media/a\" onerror=\"x.png");
+        assert!(html.contains("file:///media/word/media/a&quot; onerror=&quot;x.png"), "{html}");
+        assert!(!html.contains("\" onerror=\""), "{html}");
+    }
+
+    #[test]
+    fn image_target_cannot_escape_media_dir() {
+        assert!(image_html("/media", "../../../etc/passwd").is_empty());
+        assert!(image_html("/media", "http://example.com/x.png").is_empty());
+        assert_eq!(
+            image_html("/media", "media/image1.png"),
+            "<img src=\"file:///media/word/media/image1.png\" style=\"max-width: 100%; display: block; margin: 16px auto;\" />"
+        );
+    }
 }

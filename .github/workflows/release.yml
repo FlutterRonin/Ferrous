@@ -158,15 +158,26 @@ jobs:
       - name: Setup Keystore from Secret if configured
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
         run: |
           if [ -n "$KEYSTORE_BASE64" ]; then
+            if [ -z "$KEYSTORE_PASSWORD" ]; then
+              echo "::error::KEYSTORE_BASE64 is set but the KEYSTORE_PASSWORD secret is missing."
+              exit 1
+            fi
             echo "Overriding release keystore with secret"
             echo "$KEYSTORE_BASE64" | base64 -d > android/app/release.jks
+          else
+            echo "::warning::No KEYSTORE_BASE64 secret: APKs will be signed with the debug key."
           fi
 
       # ===== Build APKs =====
       # Note: Cargokit (flutter_rust_bridge) handles Rust compilation automatically
       - name: Build APKs (split per ABI)
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           mkdir -p build/app/outputs/symbols
           flutter build apk --split-per-abi --release \

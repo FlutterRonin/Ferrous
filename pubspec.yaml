@@ -65,3 +65,9 @@ flutter_icons:
 flutter:
 
   uses-material-design: true
+
+  assets:
+    # Interface fonts bundled so the app works offline; google_fonts loads a bundled
+    # file before downloading. Reader fonts are still downloaded on demand.
+    - assets/google_fonts/
+    - assets/google_fonts/licenses/

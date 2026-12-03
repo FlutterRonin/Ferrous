@@ -12,8 +12,9 @@ class DictionaryRepository {
       throw Exception('Word cannot be empty');
     }
 
-    final uri = Uri.parse('$_baseUrl/$cleanWord');
-    final response = await http.get(uri);
+    // Encode the word: selections can contain '/', '?', '#' or spaces.
+    final uri = Uri.parse('$_baseUrl/${Uri.encodeComponent(cleanWord)}');
+    final response = await http.get(uri).timeout(const Duration(seconds: 10));
 
     if (response.statusCode == 200) {
       final List<dynamic> data = json.decode(response.body);

@@ -40,6 +40,8 @@ class _AppShellState extends State<AppShell> {
   }
 
   Future<void> _checkForUpdates() async {
+    // Respect the user's choice: no network request at launch when turned off.
+    if (!await UpdateService.isAutoCheckEnabled()) return;
     final updateInfo = await UpdateService.checkForUpdate();
     if (updateInfo != null && updateInfo.isUpdateAvailable && mounted) {
       showUpdateDialog(context, updateInfo);

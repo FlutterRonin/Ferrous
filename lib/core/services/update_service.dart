@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:hive_flutter/hive_flutter.dart';
 import 'package:http/http.dart' as http;
 import 'package:package_info_plus/package_info_plus.dart';
 
@@ -30,6 +31,35 @@ class UpdateService {
   static const String _repo = 'Ferrous';
   static const String _apiUrl = 'https://api.github.com/repos/$_owner/$_repo/releases/latest';
   static const MethodChannel _appInfoChannel = MethodChannel('com.juansofly.ferrous/app_info');
+
+  static const String _settingsBox = 'settings';
+  static const String _autoCheckKey = 'check_updates_on_launch';
+
+  /// Whether the app may contact GitHub at launch to look for a new release.
+  /// Defaults to on; users can turn it off in Settings.
+  static Future<bool> isAutoCheckEnabled() async {
+    try {
+      final box = await Hive.openBox(
+        _settingsBox,
+        compactionStrategy: (entries, deletedEntries) => deletedEntries > 50,
+      );
+      return box.get(_autoCheckKey, defaultValue: true) as bool? ?? true;
+    } catch (_) {
+      return true;
+    }
+  }
+
+  static Future<void> setAutoCheckEnabled(bool enabled) async {
+    try {
+      final box = await Hive.openBox(
+        _settingsBox,
+        compactionStrategy: (entries, deletedEntries) => deletedEntries > 50,
+      );
+      await box.put(_autoCheckKey, enabled);
+    } catch (e) {
+      debugPrint('Failed to save update-check setting: $e');
+    }
+  }
 
   /// Check for updates
   /// Returns [UpdateInfo] if check succeeds, null if it fails

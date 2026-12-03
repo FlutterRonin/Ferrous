@@ -48,6 +48,16 @@ class DiagnosticLogger {
     caseSensitive: false,
   );
 
+  /// Android SAF / content provider URIs, e.g.
+  /// `content://com.android.externalstorage.documents/tree/primary%3ABooks/...`.
+  /// The provider (authority) is kept for debugging; everything after it (folder and
+  /// book names, URL-encoded) is redacted.
+  static final RegExp _contentUriRegex = RegExp(
+    // The path may not end in punctuation, so "…uri: error" keeps its colon.
+    r'(content:\/\/[^\/\s\)\x22\x27<>]+)\/[^\s\)\x22\x27<>]*[^\s\)\x22\x27<>:.,;]',
+    caseSensitive: false,
+  );
+
   /// Appends an event to the ring buffer. Evicts oldest entries in O(1) time.
   /// Sanitizes messages on ingestion so UI rendering and screenshots never leak personal paths.
   void log(
@@ -91,8 +101,14 @@ class DiagnosticLogger {
   static String sanitize(String input) {
     if (input.isEmpty) return input;
 
-    // First scrub paths with files and extensions
-    final scrubbedFiles = input.replaceAllMapped(_storagePathRegex, (match) {
+    // Content URIs first: their encoded path segments must not reach the path regexes.
+    final scrubbedUris = input.replaceAllMapped(
+      _contentUriRegex,
+      (match) => '${match.group(1)}/<redacted_uri>',
+    );
+
+    // Then scrub paths with files and extensions
+    final scrubbedFiles = scrubbedUris.replaceAllMapped(_storagePathRegex, (match) {
       final filenameWithExt = match.group(3) ?? '';
       final dotIdx = filenameWithExt.lastIndexOf('.');
       final ext = dotIdx != -1 ? filenameWithExt.substring(dotIdx) : '';
