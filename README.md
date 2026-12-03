@@ -11,7 +11,7 @@
 <p align="center">
   <a href="https://github.com/JuanSoFly/Ferrous/releases/latest"><img src="https://img.shields.io/github/v/release/JuanSoFly/Ferrous?style=flat-square&color=8C1D18" alt="Latest Release" /></a>
   <img src="https://img.shields.io/badge/Platform-Android%207.0%2B%20(API%2024%2B)-3DDC84?style=flat-square&logo=android&logoColor=white" alt="Platform" />
-  <img src="https://img.shields.io/badge/Flutter-3.44%2B-02569B?style=flat-square&logo=flutter&logoColor=white" alt="Flutter" />
+  <img src="https://img.shields.io/badge/Flutter-3.50%2B-02569B?style=flat-square&logo=flutter&logoColor=white" alt="Flutter" />
   <img src="https://img.shields.io/badge/Rust-1.80%2B-DEA584?style=flat-square&logo=rust&logoColor=black" alt="Rust" />
   <img src="https://img.shields.io/badge/Architecture-Flutter_Rust_Bridge_v2-black?style=flat-square" alt="FRB v2" />
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue?style=flat-square" alt="License: MIT" /></a>
@@ -195,7 +195,7 @@ flowchart LR
 | Component | Technology | Role & Details |
 | :--- | :--- | :--- |
 | **Target OS** | Android 7.0+ (API Level 24+) | Compile SDK 36; supports `arm64-v8a`, `armeabi-v7a`, `x86_64` |
-| **Frontend Framework** | Flutter 3.44+ (Dart SDK ^3.5.4) | `package:ferrous`: Material 3 UI, custom renderers, gesture recognizers |
+| **Frontend Framework** | Flutter 3.50+ (Dart SDK ^3.13.0) | `package:ferrous`: Material 3 UI, custom renderers, gesture recognizers |
 | **Backend Engine** | Rust 1.80+ (2021 Edition) | `crate:rust_lib_ferrous`: High-performance compute engine and file I/O |
 | **FFI Layer** | `flutter_rust_bridge` 2.11.1 | Auto-generated, type-safe foreign function interface |
 | **PDF Renderer** | Google PDFium (`pdfium-render` 0.8.37) | Native C++ rendering via dynamic binary loading (`libpdfium.so`) |
@@ -212,7 +212,7 @@ flowchart LR
 
 Before building Ferrous, ensure the following tools are installed on your host system:
 
-- **Flutter SDK**: `3.44.0` or higher ([Installation Guide](https://docs.flutter.dev/get-started/install))
+- **Flutter SDK**: `3.50.1` or higher (pinned via [FVM](https://fvm.app): `fvm use`) ([Installation Guide](https://docs.flutter.dev/get-started/install))
 - **Rust Toolchain**: `1.80.0` or higher (`stable`)
   ```bash
   rustup default stable

@@ -1,6 +1,6 @@
 import 'dart:typed_data';
 import 'dart:ui' as ui;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Central tokens and physics for Kindle Carta 1300 E-Ink Paper mode.
 class EInkTokens {

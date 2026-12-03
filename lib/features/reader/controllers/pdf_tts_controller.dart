@@ -1,5 +1,5 @@
-﻿import 'dart:async';
-import 'package:flutter/material.dart';
+import 'dart:async';
+import 'package:material_ui/material_ui.dart';
 import 'package:ferrous/src/rust/api/pdf.dart';
 import 'package:ferrous/core/models/book.dart';
 import 'package:ferrous/data/repositories/book_repository.dart';
@@ -44,9 +44,9 @@ class PdfTtsController extends ChangeNotifier {
   PdfTtsController({
     required this.book,
     required this.repository,
-    required TtsService ttsService,
+    required this._ttsService,
     required this.pageController,
-  }) : _ttsService = ttsService {
+  }) {
     _ttsService.setOnFinished(_handleTtsFinished);
     _ttsService.addListener(_onTtsServiceUpdated);
     pageController.addListener(_onPageControllerUpdated);

@@ -1,5 +1,5 @@
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 enum AppTheme {
@@ -79,7 +79,7 @@ class AppThemes {
       surfaceContainerHighest: const Color(0xFF2F2C28),
     ),
     scaffoldBackgroundColor: const Color(0xFF12110F),
-    textTheme: GoogleFonts.outfitTextTheme(ThemeData.dark().textTheme).copyWith(
+    textTheme: _googleFontTextTheme(ThemeData.dark().textTheme, GoogleFonts.outfit).copyWith(
       titleLarge: GoogleFonts.outfit(fontWeight: FontWeight.w700, letterSpacing: -0.2),
       titleMedium: GoogleFonts.outfit(fontWeight: FontWeight.w600, letterSpacing: -0.1),
       bodyLarge: GoogleFonts.outfit(height: 1.5),
@@ -169,7 +169,7 @@ class AppThemes {
       surfaceContainerHighest: Color(0xFF240D1D),
     ),
     scaffoldBackgroundColor: Colors.black,
-    textTheme: GoogleFonts.jetBrainsMonoTextTheme(ThemeData.dark().textTheme).apply(
+    textTheme: _googleFontTextTheme(ThemeData.dark().textTheme, GoogleFonts.jetBrainsMono).apply(
       bodyColor: const Color(0xFF00FF41),
       displayColor: const Color(0xFF00FF41),
     ),
@@ -249,7 +249,7 @@ class AppThemes {
       surfaceContainerHigh: const Color(0xFFDDD2B8),
     ),
     scaffoldBackgroundColor: const Color(0xFFF4ECD8),
-    textTheme: GoogleFonts.merriweatherTextTheme(ThemeData.light().textTheme).copyWith(
+    textTheme: _googleFontTextTheme(ThemeData.light().textTheme, GoogleFonts.merriweather).copyWith(
       titleLarge: GoogleFonts.merriweather(fontWeight: FontWeight.w700),
       titleMedium: GoogleFonts.merriweather(fontWeight: FontWeight.w600),
     ).apply(
@@ -339,7 +339,7 @@ class AppThemes {
       surfaceContainerHigh: const Color(0xFFE2E7ED),
     ),
     scaffoldBackgroundColor: const Color(0xFFFFFFFF),
-    textTheme: GoogleFonts.outfitTextTheme(ThemeData.light().textTheme).copyWith(
+    textTheme: _googleFontTextTheme(ThemeData.light().textTheme, GoogleFonts.outfit).copyWith(
       titleLarge: GoogleFonts.outfit(fontWeight: FontWeight.w700, letterSpacing: -0.2),
       titleMedium: GoogleFonts.outfit(fontWeight: FontWeight.w600, letterSpacing: -0.1),
       bodyLarge: GoogleFonts.outfit(height: 1.5),
@@ -438,7 +438,7 @@ class AppThemes {
       onError: Colors.black,
     ),
     scaffoldBackgroundColor: Colors.black,
-    textTheme: GoogleFonts.interTextTheme(ThemeData.dark().textTheme).copyWith(
+    textTheme: _googleFontTextTheme(ThemeData.dark().textTheme, GoogleFonts.inter).copyWith(
       titleLarge: GoogleFonts.inter(fontWeight: FontWeight.w700, letterSpacing: -0.2),
       titleMedium: GoogleFonts.inter(fontWeight: FontWeight.w600, letterSpacing: -0.1),
     ).apply(
@@ -535,7 +535,7 @@ class AppThemes {
       onError: Colors.white,
     ),
     scaffoldBackgroundColor: const Color(0xFFEEF2EB),
-    textTheme: GoogleFonts.literataTextTheme(ThemeData.light().textTheme).copyWith(
+    textTheme: _googleFontTextTheme(ThemeData.light().textTheme, GoogleFonts.literata).copyWith(
       titleLarge: GoogleFonts.literata(fontWeight: FontWeight.w700, letterSpacing: -0.2),
       titleMedium: GoogleFonts.literata(fontWeight: FontWeight.w600, letterSpacing: -0.1),
     ).apply(
@@ -632,7 +632,7 @@ class AppThemes {
       onError: Colors.white,
     ),
     scaffoldBackgroundColor: const Color(0xFF242933),
-    textTheme: GoogleFonts.dmSansTextTheme(ThemeData.dark().textTheme).copyWith(
+    textTheme: _googleFontTextTheme(ThemeData.dark().textTheme, GoogleFonts.dmSans).copyWith(
       titleLarge: GoogleFonts.dmSans(fontWeight: FontWeight.w700, letterSpacing: -0.2),
       titleMedium: GoogleFonts.dmSans(fontWeight: FontWeight.w600, letterSpacing: -0.1),
     ).apply(
@@ -729,7 +729,7 @@ class AppThemes {
       onError: Color(0xFFEAE6DF),
     ),
     scaffoldBackgroundColor: const Color(0xFFEAE6DF),
-    textTheme: GoogleFonts.robotoSlabTextTheme(ThemeData.light().textTheme).copyWith(
+    textTheme: _googleFontTextTheme(ThemeData.light().textTheme, GoogleFonts.robotoSlab).copyWith(
       titleLarge: GoogleFonts.robotoSlab(fontWeight: FontWeight.w700, letterSpacing: -0.2),
       titleMedium: GoogleFonts.robotoSlab(fontWeight: FontWeight.w600, letterSpacing: -0.1),
     ).apply(
@@ -802,5 +802,34 @@ class AppThemes {
       ),
     ),
     pageTransitionsTheme: _eInkPageTransitionsTheme,
+  );
+}
+
+/// Applies a Google Font to every style of a `material_ui` [TextTheme].
+///
+/// Stands in for google_fonts' `xxxTextTheme()` helpers, which only accept the
+/// legacy `package:flutter/material.dart` [TextTheme] type.
+TextTheme _googleFontTextTheme(
+  TextTheme base,
+  TextStyle Function({TextStyle? textStyle}) font,
+) {
+  TextStyle? apply(TextStyle? style) =>
+      style == null ? null : font(textStyle: style);
+  return base.copyWith(
+    displayLarge: apply(base.displayLarge),
+    displayMedium: apply(base.displayMedium),
+    displaySmall: apply(base.displaySmall),
+    headlineLarge: apply(base.headlineLarge),
+    headlineMedium: apply(base.headlineMedium),
+    headlineSmall: apply(base.headlineSmall),
+    titleLarge: apply(base.titleLarge),
+    titleMedium: apply(base.titleMedium),
+    titleSmall: apply(base.titleSmall),
+    bodyLarge: apply(base.bodyLarge),
+    bodyMedium: apply(base.bodyMedium),
+    bodySmall: apply(base.bodySmall),
+    labelLarge: apply(base.labelLarge),
+    labelMedium: apply(base.labelMedium),
+    labelSmall: apply(base.labelSmall),
   );
 }

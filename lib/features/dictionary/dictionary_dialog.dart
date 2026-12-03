@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+﻿import 'package:material_ui/material_ui.dart';
 import 'package:ferrous/core/models/word_definition.dart';
 import 'package:ferrous/data/repositories/dictionary_repository.dart';
 

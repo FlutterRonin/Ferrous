@@ -1,6 +1,6 @@
-﻿import 'dart:async';
+import 'dart:async';
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:ferrous/core/models/book.dart';
 import 'package:ferrous/src/rust/api/pdf.dart';
@@ -503,7 +503,7 @@ class _PdfPageViewerState extends State<PdfPageViewer> {
         itemCount: widget.pageController.pageCount,
         addAutomaticKeepAlives: false,
         addRepaintBoundaries: true,
-        separatorBuilder: (_, __) => SizedBox(height: spacing),
+        separatorBuilder: (_, _) => SizedBox(height: spacing),
         itemBuilder: (context, index) {
           final ar = widget.pageController.getPageAspectRatio(index) ?? 0.70;
           return Center(
@@ -542,7 +542,7 @@ class _PdfPageViewerState extends State<PdfPageViewer> {
         itemCount: widget.pageController.pageCount,
         addAutomaticKeepAlives: false,
         addRepaintBoundaries: true,
-        separatorBuilder: (_, __) => const SizedBox(width: 12),
+        separatorBuilder: (_, _) => const SizedBox(width: 12),
         itemBuilder: (context, index) {
           final ar = widget.pageController.getPageAspectRatio(index) ?? 0.70;
           return Center(

@@ -1,6 +1,6 @@
 ﻿import 'dart:io';
 import 'dart:ui';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:ferrous/src/rust/frb_generated.dart';
 import 'package:ferrous/src/rust/api/pdf.dart';
