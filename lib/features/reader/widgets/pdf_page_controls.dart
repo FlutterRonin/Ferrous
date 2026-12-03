@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../controllers/pdf_page_controller.dart';
 
 class PdfPageControls extends StatelessWidget {

@@ -1,4 +1,4 @@
-﻿import 'dart:io';
+import 'dart:io';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:hive/hive.dart';
@@ -39,10 +39,9 @@ class LibraryLocationRepository extends ChangeNotifier {
   Box<String>? _desktopModesBox;
 
   LibraryLocationRepository({
-    required BookRepository bookRepository,
+    required this._bookRepository,
     SafService? safService,
-  })  : _bookRepository = bookRepository,
-        _safService = safService ?? SafService();
+  })  : _safService = safService ?? SafService();
 
   List<LibraryLocation> get locations => _locations;
   bool get isLoading => _isLoading;

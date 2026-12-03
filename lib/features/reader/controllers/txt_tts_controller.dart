@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:ferrous/core/models/book.dart';
 import 'package:ferrous/data/repositories/book_repository.dart';
@@ -20,9 +20,9 @@ class TxtTtsController extends ChangeNotifier {
   TxtTtsController({
     required this.book,
     required this.repository,
-    required TtsService ttsService,
+    required this._ttsService,
     required this.chapterController,
-  }) : _ttsService = ttsService {
+  }) {
     _ttsService.setOnFinished(_handleTtsFinished);
     _ttsService.addListener(_handleTtsProgress);
 

@@ -1,6 +1,6 @@
-﻿import 'dart:async';
+import 'dart:async';
 import 'dart:io';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:ferrous/core/models/book.dart';
@@ -125,12 +125,10 @@ class LibraryState {
     this.bookIdsInCollections = const {},
     this.isSelectionMode = false,
     this.selectedBookIds = const {},
-    List<Book>? cachedFilteredBooks,
-    String? cachedQuery,
-    List<Book>? cachedSourceBooks,
-  })  : _cachedFilteredBooks = cachedFilteredBooks,
-        _cachedQuery = cachedQuery,
-        _cachedSourceBooks = cachedSourceBooks;
+    this._cachedFilteredBooks,
+    this._cachedQuery,
+    this._cachedSourceBooks,
+  });
 
   int get selectedCount => selectedBookIds.length;
   bool isBookSelected(String id) => selectedBookIds.contains(id);
@@ -308,11 +306,9 @@ class LibraryController extends StateNotifier<LibraryState> {
 
   LibraryController(
     this._bookRepository, {
-    CollectionRepository? collectionRepository,
-    AnnotationRepository? annotationRepository,
-  })  : _collectionRepository = collectionRepository,
-        _annotationRepository = annotationRepository,
-        super(const LibraryState()) {
+    this._collectionRepository,
+    this._annotationRepository,
+  })  : super(const LibraryState()) {
     _bookRepository.addListener(_onBookRepositoryChanged);
     loadBooks();
     unawaited(_loadSavedViewMode());

@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Callback when a page turn begins or finishes.
 typedef PageTurnCallback = void Function(int newIndex);

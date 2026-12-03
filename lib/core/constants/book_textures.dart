@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Information and styling metrics for an authentic book paper texture.
 class BookTextureInfo {

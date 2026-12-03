@@ -6,7 +6,8 @@ publish_to: 'none'
 version: 1.4.6+49
 
 environment:
-  sdk: ^3.5.4
+  sdk: ^3.13.0
+  flutter: ">=3.47.0"
 
 dependencies:
   flutter:
@@ -39,6 +40,8 @@ dependencies:
   hyphenatorx: ^1.5.11
   url_launcher: ^6.3.2
   package_info_plus: ^9.0.0
+  material_ui: ^1.11.1
+  cupertino_ui: ^1.1.7
 
 dev_dependencies:
   flutter_test:

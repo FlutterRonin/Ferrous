@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:ferrous/core/constants/app_constants.dart';
@@ -99,7 +99,7 @@ Future<void> showAddToCollectionDialog(
           child: ListView.separated(
             shrinkWrap: true,
             itemCount: collections.length,
-            separatorBuilder: (_, __) => isEInk
+            separatorBuilder: (_, _) => isEInk
                 ? const Divider(height: 1, thickness: 1, color: Color(0xFF9E9A90))
                 : const Divider(height: 1, thickness: 0.5),
             itemBuilder: (context, index) {

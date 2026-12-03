@@ -2,7 +2,7 @@
 import 'dart:collection';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:ferrous/src/rust/api/pdf.dart' as pdf_api;
 import 'package:ferrous/src/rust/api/pdf.dart' show PdfTextRect;

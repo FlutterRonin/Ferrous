@@ -1,5 +1,5 @@
-﻿import 'dart:async';
-import 'package:flutter/material.dart';
+import 'dart:async';
+import 'package:material_ui/material_ui.dart';
 import 'package:ferrous/core/models/book.dart';
 import 'package:ferrous/data/repositories/book_repository.dart';
 import 'package:ferrous/data/services/tts_service.dart';
@@ -19,10 +19,10 @@ class HtmlTtsController extends ChangeNotifier {
   HtmlTtsController({
     required this.book,
     required this.repository,
-    required TtsService ttsService,
+    required this._ttsService,
     required this.scrollController,
     required this.getPlainText,
-  }) : _ttsService = ttsService {
+  }) {
     _ttsService.setOnFinished(_handleTtsFinished);
     _ttsService.addListener(_handleTtsProgress);
 

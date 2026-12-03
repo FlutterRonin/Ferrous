@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:ferrous/features/settings/app_themes.dart';
@@ -134,7 +134,7 @@ class PdfTableOfContentsSheet extends StatelessWidget {
                   return ListView.separated(
                     controller: scrollController,
                     itemCount: chapters.length,
-                    separatorBuilder: (_, __) => Divider(
+                    separatorBuilder: (_, _) => Divider(
                       height: 1,
                       thickness: 1,
                       color: isEInk

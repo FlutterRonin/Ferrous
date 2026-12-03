@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+﻿import 'package:material_ui/material_ui.dart';
 import 'package:ferrous/features/reader/controllers/reader_chrome_controller.dart';
 
 /// A shared shell widget that wraps reader content with chrome (UI overlays).
