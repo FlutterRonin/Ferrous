@@ -46,6 +46,9 @@ jobs:
       - name: Analyze Dart code
         run: flutter analyze
 
+      - name: Run Dart tests
+        run: flutter test
+
       - name: Lint Rust with Clippy
         working-directory: rust
         run: cargo clippy -- -D warnings

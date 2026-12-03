@@ -6,10 +6,17 @@ class SentenceSpan {
 }
 
 bool _isSentencePunctuation(int codeUnit) {
-  return codeUnit == 46 || 
-      codeUnit == 33 || 
-      codeUnit == 63 || 
-      codeUnit == 8230;
+  return codeUnit == 46 || // .
+      codeUnit == 33 || // !
+      codeUnit == 63 || // ?
+      codeUnit == 8230 || // …
+      _isKhmerSentenceEnd(codeUnit);
+}
+
+/// Khmer KHAN (។, U+17D4) and BARIYOOSAN (៕, U+17D5). Khmer has no spaces between
+/// words and often none after these signs, so they end a sentence on their own.
+bool _isKhmerSentenceEnd(int codeUnit) {
+  return codeUnit == 0x17D4 || codeUnit == 0x17D5;
 }
 
 bool _isWhitespace(int codeUnit) {
@@ -39,7 +46,7 @@ List<SentenceSpan> splitIntoSentences(String text) {
           text.codeUnitAt(end) == 10 ||
           text.codeUnitAt(end) == 13;
 
-      if (hasTrailingSpace || isLineBreak) {
+      if (hasTrailingSpace || isLineBreak || _isKhmerSentenceEnd(code)) {
         var trimmedEnd = end;
         while (trimmedEnd > start && _isWhitespace(text.codeUnitAt(trimmedEnd - 1))) {
           trimmedEnd--;

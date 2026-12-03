@@ -61,13 +61,13 @@ Tick items as you go: `- [ ]` → `- [x]`.
 
 ## P1: Khmer support
 
-- [ ] **The read-aloud language is hard-coded to `en-US`.** Detect it from EPUB `dc:language` or the script, add a setting, and warn when no km-KH voice is installed. [tts_service.dart:99](lib/data/services/tts_service.dart#L99)
-- [ ] **Khmer sentence endings ។ (U+17D4) and ៕ (U+17D5) aren't recognised** as the end of a sentence. [sentence_utils.dart:8-13](lib/core/utils/sentence_utils.dart#L8-L13)
-- [ ] **Word patterns cut Khmer words apart at every vowel sign.** Add `\p{M}` so they read `[\p{L}\p{M}\p{N}]`. [text_offset_resolver.dart:4](lib/core/utils/text_offset_resolver.dart#L4), [html_tts_highlight_helper.dart:53,409,417](lib/features/reader/html_tts_highlight_helper.dart#L53)
-- [ ] **The line-split "mid-word" check is Latin-only** (`[\wÀ-ɏ]`). [safe_screen_paginator.dart:1360](lib/core/utils/safe_screen_paginator.dart#L1360)
-- [ ] **Khmer TXT chapter headings aren't detected.** Add ជំពូក and ភាគ. [txt.rs](rust/src/api/txt.rs)
-- [ ] **No Khmer reading font to choose from.** Add Noto Serif Khmer, Battambang or Kantumruy Pro.
-- [ ] **EPUB `dc:language` is never read.** Pass it to the read-aloud voice, hyphenation and the paginator `languageCode`.
+- [x] **The read-aloud language is hard-coded to `en-US`.** Detect it from EPUB `dc:language` or the script, add a setting, and warn when no km-KH voice is installed. [tts_service.dart:99](lib/data/services/tts_service.dart#L99)
+- [x] **Khmer sentence endings ។ (U+17D4) and ៕ (U+17D5) aren't recognised** as the end of a sentence. [sentence_utils.dart:8-13](lib/core/utils/sentence_utils.dart#L8-L13)
+- [x] **Word patterns cut Khmer words apart at every vowel sign.** Add `\p{M}` so they read `[\p{L}\p{M}\p{N}]`. [text_offset_resolver.dart:4](lib/core/utils/text_offset_resolver.dart#L4), [html_tts_highlight_helper.dart:53,409,417](lib/features/reader/html_tts_highlight_helper.dart#L53)
+- [x] **The line-split "mid-word" check is Latin-only** (`[\wÀ-ɏ]`). [safe_screen_paginator.dart:1360](lib/core/utils/safe_screen_paginator.dart#L1360)
+- [x] **Khmer TXT chapter headings aren't detected.** Add ជំពូក and ភាគ. [txt.rs](rust/src/api/txt.rs)
+- [x] **No Khmer reading font to choose from.** Add Noto Serif Khmer, Battambang or Kantumruy Pro.
+- [ ] **EPUB `dc:language` is never read.** The read-aloud voice now follows the text's script, but hyphenation and the paginator `languageCode` still default to `en`.
 - [ ] *(Later)* Convert legacy Khmer fonts (Limon/ABC) to Unicode for DOCX and PDF.
 - [ ] *(Later)* Add translation support (`flutter_localizations` + `.arb`) and a Khmer translation of the interface.
 

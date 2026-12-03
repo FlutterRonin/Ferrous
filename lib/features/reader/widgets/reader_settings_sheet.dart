@@ -355,6 +355,10 @@ class _TextSettingsTabState extends State<_TextSettingsTab>
     'Open Sans',
     'Source Sans 3',
     'Literata',
+    // Khmer reading fonts (also cover basic Latin).
+    'Noto Serif Khmer',
+    'Battambang',
+    'Kantumruy Pro',
   ];
 
   static final Map<String, TextStyle> _fontStyleCache = {};

@@ -1,5 +1,6 @@
 ﻿import 'package:material_ui/material_ui.dart';
 import 'package:ferrous/data/services/tts_service.dart';
+import 'package:ferrous/core/utils/tts_language.dart';
 import 'package:ferrous/data/models/tts_highlight_style.dart';
 
 class TtsControlsSheet extends StatelessWidget {
@@ -110,6 +111,8 @@ class TtsControlsSheet extends StatelessWidget {
                       ),
                     ],
                   ),
+                  if (ttsService.missingVoiceLanguage != null)
+                    _MissingVoiceNotice(language: ttsService.missingVoiceLanguage!),
                   const SizedBox(height: 12),
 
                   // Playback and Speed Row
@@ -405,6 +408,44 @@ class TtsControlsSheet extends StatelessWidget {
             fontWeight: isSelected ? FontWeight.bold : FontWeight.w600,
             color: isSelected ? colorScheme.primary : colorScheme.onSurfaceVariant,
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Tells the user the text's language has no installed voice, and how to add one.
+class _MissingVoiceNotice extends StatelessWidget {
+  final String language;
+
+  const _MissingVoiceNotice({required this.language});
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final name = TtsLanguage.displayNames[language] ?? language;
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+        decoration: BoxDecoration(
+          color: colorScheme.errorContainer.withValues(alpha: 0.5),
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(Icons.record_voice_over_outlined, size: 16, color: colorScheme.onErrorContainer),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                'No $name voice is installed, so this text may be skipped or mispronounced. '
+                'Add one in Android Settings › Text-to-speech output '
+                '(e.g. Speech Services by Google › Install voice data › $name).',
+                style: TextStyle(fontSize: 11, height: 1.3, color: colorScheme.onErrorContainer),
+              ),
+            ),
+          ],
         ),
       ),
     );

@@ -22,6 +22,13 @@ static CJK_CHAPTER_RE: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r"^\s*(?:第\s*[0-9一二三四五六七八九十百千万零]+\s*[章回节卷集部篇幕]|楔子|序章|序言|前言|尾声|后记|番外\s*\d*)\s*(.*)$").unwrap()
 });
 
+/// Khmer headings: ជំពូក (chapter), ភាគ (part/volume), វគ្គ (episode), ផ្នែក (section), followed
+/// by an optional ទី ("number") and Arabic or Khmer digits, plus a few standalone headings:
+/// អារម្ភកថា / បុព្វកថា (preface), សេចក្តីផ្តើម (introduction, both ត/ដ spellings), បញ្ចប់ (end).
+static KHMER_CHAPTER_RE: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(r"^\s*(?:(?:ជំពូក|ភាគ|វគ្គ|ផ្នែក)\s*(?:ទី\s*)?[0-9០-៩]+(?:[\s:.\-—]+(.*))?|(?:អារម្ភកថា|បុព្វកថា|សេចក្[តដ]ីផ្[តដ]ើម|បញ្ចប់))\s*$").unwrap()
+});
+
 static MD_HEADING_RE: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r"^\s*#{1,3}\s+(.+)$").unwrap()
 });
@@ -53,7 +60,8 @@ fn ends_with_sentence_punct(text: &str) -> bool {
 }
 
 fn match_chapter_heading(trimmed: &str, preceded_by_empty: bool) -> Option<String> {
-    if !preceded_by_empty || trimmed.len() >= 80 {
+    // Count characters, not bytes: Khmer and CJK use 3 bytes per character in UTF-8.
+    if !preceded_by_empty || trimmed.chars().count() >= 80 {
         return None;
     }
 
@@ -66,6 +74,14 @@ fn match_chapter_heading(trimmed: &str, preceded_by_empty: bool) -> Option<Strin
 
     if CJK_CHAPTER_RE.is_match(trimmed) {
         return Some(trimmed.to_string());
+    }
+
+    if let Some(caps) = KHMER_CHAPTER_RE.captures(trimmed) {
+        let subtitle = caps.get(1).map_or("", |m| m.as_str()).trim();
+        // A trailing KHAN (។) or BARIYOOSAN (៕) means this is a sentence, not a heading.
+        if !subtitle.ends_with('។') && !subtitle.ends_with('៕') {
+            return Some(trimmed.to_string());
+        }
     }
 
     if let Some(caps) = WESTERN_CHAPTER_RE.captures(trimmed) {
@@ -414,4 +430,51 @@ pub fn read_txt(path: String) -> Result<Vec<TxtChapter>> {
 pub fn read_txt_to_html(path: String) -> Result<String> {
     let chapters = read_txt(path)?;
     Ok(serde_json::to_string(&chapters)?)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::match_chapter_heading;
+
+    #[test]
+    fn detects_khmer_chapter_headings() {
+        for heading in [
+            "ជំពូកទី ១",
+            "ជំពូកទី១ ការចាប់ផ្ដើម",
+            "ជំពូក 3: ដំណើរឆ្ពោះទៅមុខ",
+            "ភាគ ២",
+            "វគ្គទី ១០",
+            "អារម្ភកថា",
+            "សេចក្តីផ្តើម",
+            "សេចក្ដីផ្ដើម",
+        ] {
+            assert!(match_chapter_heading(heading, true).is_some(), "{heading}");
+        }
+    }
+
+    #[test]
+    fn rejects_khmer_sentences() {
+        for line in [
+            // No chapter number: an ordinary sentence starting with "chapter".
+            "ជំពូកនេះនិយាយអំពីប្រវត្តិសាស្ត្រ។",
+            // Numbered but ends with KHAN, so it is a sentence.
+            "ជំពូកទី ១ គឺជាការចាប់ផ្ដើមនៃរឿងរ៉ាវទាំងអស់។",
+        ] {
+            assert!(match_chapter_heading(line, true).is_none(), "{line}");
+        }
+    }
+
+    #[test]
+    fn long_khmer_heading_is_measured_in_characters() {
+        // ~30 characters but ~90 bytes: must not be rejected by the length guard.
+        let heading = "ជំពូកទី ២ ការធ្វើដំណើរទៅកាន់ភ្នំ";
+        assert!(heading.len() >= 80);
+        assert!(match_chapter_heading(heading, true).is_some());
+    }
+
+    #[test]
+    fn english_headings_still_work() {
+        assert!(match_chapter_heading("Chapter 12: The Return", true).is_some());
+        assert!(match_chapter_heading("This chapter is about history.", true).is_none());
+    }
 }
