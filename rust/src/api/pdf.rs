@@ -89,19 +89,41 @@ pub fn init_pdfium(path: String) -> Result<()> {
     Ok(())
 }
 
-fn get_pdfium() -> &'static Pdfium {
-    PDFIUM.get_or_init(|| {
-        let bindings = if let Some(custom_path) = PDFIUM_PATH.get() {
-            let full_path = format!("{}/libpdfium.so", custom_path);
-            Pdfium::bind_to_library(&full_path)
-                .or_else(|_| Pdfium::bind_to_library("libpdfium.so"))
-        } else {
-            Pdfium::bind_to_library("libpdfium.so")
-        }
-        .or_else(|_| Pdfium::bind_to_system_library())
-        .expect("Failed to bind to pdfium library. Make sure libpdfium.so is in jniLibs.");
-        Pdfium::new(bindings)
-    })
+static PDFIUM_INIT_LOCK: Mutex<()> = Mutex::new(());
+
+/// Returns the shared Pdfium instance, binding the native library on first use.
+///
+/// Binding failures are returned as errors rather than panicking: release builds use
+/// `panic = "abort"`, so a panic here would kill the whole app instead of failing one PDF.
+fn get_pdfium() -> Result<&'static Pdfium> {
+    if let Some(pdfium) = PDFIUM.get() {
+        return Ok(pdfium);
+    }
+
+    // Serialize first-time binding so two threads never create (and drop) competing instances.
+    let _guard = PDFIUM_INIT_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+    if let Some(pdfium) = PDFIUM.get() {
+        return Ok(pdfium);
+    }
+
+    let bindings = if let Some(custom_path) = PDFIUM_PATH.get() {
+        let full_path = format!("{}/libpdfium.so", custom_path);
+        Pdfium::bind_to_library(&full_path)
+            .or_else(|_| Pdfium::bind_to_library("libpdfium.so"))
+    } else {
+        Pdfium::bind_to_library("libpdfium.so")
+    }
+    .or_else(|_| Pdfium::bind_to_system_library())
+    .map_err(|e| {
+        anyhow!(
+            "Failed to bind to pdfium library ({e:?}). Make sure libpdfium.so is in jniLibs."
+        )
+    })?;
+
+    let _ = PDFIUM.set(Pdfium::new(bindings));
+    PDFIUM
+        .get()
+        .ok_or_else(|| anyhow!("Pdfium instance missing after initialization"))
 }
 
 const PDF_OPEN_ERROR_PREFIX: &str = "PDF_OPEN_ERROR";
@@ -261,7 +283,7 @@ where
         if let Some(existing) = cache.get(path) {
             existing.clone()
         } else {
-            let loaded_doc = Arc::new(load_shared_pdf_document(get_pdfium(), path)?);
+            let loaded_doc = Arc::new(load_shared_pdf_document(get_pdfium()?, path)?);
             let new_entry = DocumentEntry {
                 document: loaded_doc,
                 lock: Arc::new(Mutex::new(())),
@@ -294,7 +316,7 @@ pub fn with_pdfium<F, R>(f: F) -> Result<R>
 where
     F: FnOnce(&Pdfium) -> Result<R>,
 {
-    let pdfium = get_pdfium();
+    let pdfium = get_pdfium()?;
     f(pdfium)
 }
 

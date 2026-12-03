@@ -203,9 +203,7 @@ class BookRepository extends ChangeNotifier {
         }
 
         if (await File(expectedCoverPath).exists()) {
-          final updated = book.copyWith(coverPath: expectedCoverPath);
-          await box.put(book.id, updated);
-          return true;
+          return _saveCoverPath(book.id, expectedCoverPath);
         }
 
         await _coverSemaphore.acquire();
@@ -214,9 +212,7 @@ class BookRepository extends ChangeNotifier {
           resolved = await resolver.resolve(book);
           await _extractCover(resolved.path, expectedCoverPath);
 
-          final updated = book.copyWith(coverPath: expectedCoverPath);
-          await box.put(book.id, updated);
-          return true;
+          return await _saveCoverPath(book.id, expectedCoverPath);
         } catch (e) {
           debugPrint('Cover Extraction failed for ${book.title}: $e');
           return false;
@@ -239,6 +235,19 @@ class BookRepository extends ChangeNotifier {
     return generated;
   }
   
+  /// Writes [coverPath] onto the *current* stored record for [id].
+  ///
+  /// Cover extraction can take seconds per book, so the `Book` snapshot taken at the
+  /// start of [generateCovers] may be stale by now (e.g. reading progress saved
+  /// meanwhile). Re-reading avoids overwriting that progress, and skips books that
+  /// were deleted during the pass instead of resurrecting them.
+  Future<bool> _saveCoverPath(String id, String coverPath) async {
+    final current = getBook(id);
+    if (current == null) return false;
+    await box.put(id, current.copyWith(coverPath: coverPath));
+    return true;
+  }
+
   Future<void> updateCoverPath(String id, String coverPath) async {
     final book = getBook(id);
     if (book != null) {

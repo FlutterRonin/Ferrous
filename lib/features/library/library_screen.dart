@@ -1830,7 +1830,10 @@ class _LibraryViewState extends State<_LibraryView> {
     final hasImportedBooks = selectedBooks.any((b) => b.sourceType == BookSourceType.imported && b.filePath.isNotEmpty);
     final hasLinkedBooks = selectedBooks.any((b) => b.sourceType == BookSourceType.linked && b.sourceUri != null && b.sourceUri!.isNotEmpty);
 
-    bool deletePhysicalFiles = hasImportedBooks;
+    // Same policy as the single-book dialog: default to deleting files only when
+    // every selected book is an imported copy. If any linked book is selected,
+    // start unchecked so the user's external originals are never removed by default.
+    bool deletePhysicalFiles = hasImportedBooks && !hasLinkedBooks;
 
     final confirmed = await showDialog<bool>(
       context: context,

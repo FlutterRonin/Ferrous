@@ -140,14 +140,23 @@ pub fn insert_html_highlight(
     
     // Build mapping from normalized offset to raw offset
     let _text_regex = get_whitespace_regex();
-    let start = highlight_start as usize;
-    let end = highlight_end.min(normalized.len() as u32) as usize;
-    
-    if start >= normalized.len() || end <= start {
+    // Offsets are in Unicode chars (like the rest of this module), not bytes.
+    // Convert to byte offsets so slicing never lands inside a multi-byte character.
+    let char_count = normalized.chars().count();
+    let start_char = highlight_start as usize;
+    let end_char = (highlight_end as usize).min(char_count);
+
+    if start_char >= char_count || end_char <= start_char {
         return Ok(html);
     }
-    
-    let highlight_text = &normalized[start..end];
+
+    let byte_at = |char_idx: usize| {
+        normalized
+            .char_indices()
+            .nth(char_idx)
+            .map_or(normalized.len(), |(byte_idx, _)| byte_idx)
+    };
+    let highlight_text = &normalized[byte_at(start_char)..byte_at(end_char)];
     
     if let Some(pos) = html.find(highlight_text) {
         let mut result = String::with_capacity(html.len() + tag_name.len() * 2 + 10);
@@ -197,4 +206,24 @@ pub fn test_tts_text_module() -> String {
         data.sentences.len(),
         data.normalized_text
     )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::insert_html_highlight;
+
+    #[test]
+    fn insert_html_highlight_uses_char_offsets_for_multibyte_text() {
+        // "សួស្តី ពិភពលោក" — highlight the second word (chars 7..14).
+        let html = "<p>សួស្តី ពិភពលោក</p>".to_string();
+        let result = insert_html_highlight(html, 7, 14, "tts-highlight".to_string()).unwrap();
+        assert!(result.contains("<tts-highlight>ពិភពលោក</tts-highlight>"), "{result}");
+    }
+
+    #[test]
+    fn insert_html_highlight_out_of_range_returns_input() {
+        let html = "<p>ខ្មែរ</p>".to_string();
+        let result = insert_html_highlight(html.clone(), 50, 60, "b".to_string()).unwrap();
+        assert_eq!(result, html);
+    }
 }

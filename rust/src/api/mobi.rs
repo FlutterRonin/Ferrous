@@ -401,9 +401,13 @@ pub fn get_mobi_chapters(path: String) -> Result<Vec<MobiChapter>> {
 
     if let Some(t_pos) = toc_filepos {
         // Scope link extraction to the TOC region (from toc_filepos up to ~25KB or next mbp:pagebreak)
+        // filepos is a byte offset into the raw text, so either end of the window can land
+        // inside a multi-byte UTF-8 character (common in Khmer, CJK, Cyrillic...). Snap both
+        // ends back to a char boundary: slicing a str mid-character panics.
         let toc_slice = if t_pos < full_text.len() {
-            let max_len = 25000.min(full_text.len() - t_pos);
-            &full_text[t_pos..t_pos + max_len]
+            let start = snap_utf8_boundary(full_text.as_bytes(), t_pos);
+            let end = snap_utf8_boundary(full_text.as_bytes(), t_pos + 25000.min(full_text.len() - t_pos));
+            &full_text[start..end]
         } else {
             ""
         };
@@ -573,4 +577,22 @@ pub fn get_mobi_chapters(path: String) -> Result<Vec<MobiChapter>> {
     }
 
     Ok(chapters)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::snap_utf8_boundary;
+
+    #[test]
+    fn snap_utf8_boundary_never_splits_khmer_characters() {
+        // Every Khmer character is 3 bytes in UTF-8, so most byte offsets fall mid-character.
+        let text = "សៀវភៅ ជំពូកទី ១ <a filepos=00012>ចំណងជើង</a>";
+        for idx in 0..=text.len() + 5 {
+            let snapped = snap_utf8_boundary(text.as_bytes(), idx);
+            assert!(snapped <= text.len());
+            assert!(text.is_char_boundary(snapped), "offset {idx} snapped to {snapped}");
+            // Slicing at the snapped offsets must not panic.
+            let _ = &text[..snapped];
+        }
+    }
 }
