@@ -142,31 +142,15 @@ fn decode_txt_bytes(raw_bytes: &[u8]) -> String {
     decoded.into_owned()
 }
 
-fn base64_encode(data: &[u8]) -> String {
-    const CHARSET: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-    let mut result = String::with_capacity(data.len().div_ceil(3) * 4);
-    for chunk in data.chunks(3) {
-        let b = chunk.len();
-        let val = match b {
-            3 => ((chunk[0] as u32) << 16) | ((chunk[1] as u32) << 8) | (chunk[2] as u32),
-            2 => ((chunk[0] as u32) << 16) | ((chunk[1] as u32) << 8),
-            1 => (chunk[0] as u32) << 16,
-            _ => unreachable!(),
-        };
-        result.push(CHARSET[((val >> 18) & 63) as usize] as char);
-        result.push(CHARSET[((val >> 12) & 63) as usize] as char);
-        if b > 1 {
-            result.push(CHARSET[((val >> 6) & 63) as usize] as char);
-        } else {
-            result.push('=');
-        }
-        if b > 2 {
-            result.push(CHARSET[(val & 63) as usize] as char);
-        } else {
-            result.push('=');
-        }
-    }
-    result
+/// Renders a ```mermaid block as its (escaped) source in a code block.
+///
+/// Diagrams used to be drawn by sending the source to mermaid.ink, which leaked book
+/// content to a third party. Showing the source keeps everything on the device.
+fn mermaid_block_html(source: &str) -> String {
+    format!(
+        "<pre class='mermaid-source' style='white-space: pre-wrap; font-family: monospace; font-size: 0.85em; padding: 12px; margin: 16px 0; border-radius: 6px; background-color: rgba(128,128,128,0.12);'><code>{}</code></pre>",
+        escape_html(source.trim_end())
+    )
 }
 
 fn escape_html(text: &str) -> String {
@@ -229,11 +213,7 @@ pub fn read_txt(path: String) -> Result<Vec<TxtChapter>> {
         if in_mermaid {
             if trimmed.starts_with("```") {
                 in_mermaid = false;
-                let encoded = base64_encode(mermaid_content.trim().as_bytes());
-                current_html.push_str(&format!(
-                    "<img src=\"https://mermaid.ink/svg/{}\" style=\"max-width: 100%; display: block; margin: 20px auto;\" />",
-                    encoded
-                ));
+                current_html.push_str(&mermaid_block_html(&mermaid_content));
                 preceded_by_empty = false;
                 continue;
             }
@@ -361,7 +341,7 @@ pub fn read_txt(path: String) -> Result<Vec<TxtChapter>> {
                 current_html.push_str(&format!(
                     "<p class='list-item' style='margin-left: {}px; text-indent: -20px; padding-left: 20px;'>{} &nbsp;{}</p>",
                     indent_px + 16,
-                    prefix,
+                    escape_html(prefix),
                     escape_html(content)
                 ));
                 current_raw_chars += line.chars().count() + 1;
@@ -399,11 +379,7 @@ pub fn read_txt(path: String) -> Result<Vec<TxtChapter>> {
 
     // Handle unclosed mermaid fence at EOF
     if in_mermaid && !mermaid_content.is_empty() {
-        let encoded = base64_encode(mermaid_content.trim().as_bytes());
-        current_html.push_str(&format!(
-            "<img src=\"https://mermaid.ink/svg/{}\" style=\"max-width: 100%; display: block; margin: 20px auto;\" />",
-            encoded
-        ));
+        current_html.push_str(&mermaid_block_html(&mermaid_content));
     }
 
     // Flush final chapter
@@ -476,5 +452,24 @@ mod tests {
     fn english_headings_still_work() {
         assert!(match_chapter_heading("Chapter 12: The Return", true).is_some());
         assert!(match_chapter_heading("This chapter is about history.", true).is_none());
+    }
+
+    #[test]
+    fn mermaid_blocks_stay_on_device() {
+        let html = super::mermaid_block_html("graph TD\n  A-->B <script>\n");
+        assert!(!html.contains("mermaid.ink"));
+        assert!(!html.contains("<img"));
+        assert!(html.contains("A--&gt;B &lt;script&gt;"));
+    }
+
+    #[test]
+    fn numbered_list_prefix_is_escaped() {
+        let path = std::env::temp_dir().join(format!("ferrous_txt_escape_{}.txt", std::process::id()));
+        std::fs::write(&path, "Intro\n\n1<img src=x onerror=alert(1)>. Item text\n").unwrap();
+        let chapters = super::read_txt(path.to_string_lossy().into_owned()).unwrap();
+        let _ = std::fs::remove_file(&path);
+        let html: String = chapters.iter().map(|c| c.html_content.as_str()).collect();
+        assert!(!html.contains("<img"), "{html}");
+        assert!(html.contains("1&lt;img src=x onerror=alert(1)&gt;."), "{html}");
     }
 }

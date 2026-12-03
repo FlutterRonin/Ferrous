@@ -23,6 +23,7 @@ import 'package:ferrous/data/models/reader_theme_config.dart';
 import 'package:ferrous/features/settings/app_themes.dart';
 import 'package:ferrous/core/constants/e_ink_tokens.dart';
 import 'package:ferrous/core/services/app_cache_service.dart';
+import 'package:ferrous/core/services/bundled_fonts.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -38,6 +39,7 @@ Future<void> main() async {
   };
 
   DiagnosticLogger.instance.log('App', 'Ferrous initializing');
+  BundledFonts.registerLicenses();
 
   // Initialize Hive
   await Hive.initFlutter();

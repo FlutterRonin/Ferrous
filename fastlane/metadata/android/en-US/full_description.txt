@@ -13,4 +13,4 @@ Key Features:
 • Annotations & Highlights: Select text, add colored highlights, and record notes with a dedicated annotations manager.
 • Text-to-Speech (TTS): Built-in voice reading with sentence tracking and customizable speech rate.
 • Storage Access Framework (SAF): Full Android SAF integration to seamlessly read from external storage, SD cards, and custom book folders.
-• Complete Privacy: 100% offline. Zero ads, zero tracking, zero telemetry, and no network permissions required for reading.
+• Privacy: zero ads, zero tracking, zero telemetry. Reading works fully offline; the only network use is an optional update check (can be turned off in Settings) and downloading reader fonts you choose.

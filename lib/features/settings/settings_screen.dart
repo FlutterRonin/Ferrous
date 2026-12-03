@@ -23,12 +23,24 @@ class _SettingsScreenState extends State<SettingsScreen> {
   bool _isCheckingForUpdates = false;
   int _cacheSizeBytes = 0;
   bool _isClearingCache = false;
+  bool _autoCheckUpdates = true;
 
   @override
   void initState() {
     super.initState();
     _packageInfoFuture = PackageInfo.fromPlatform();
     _loadCacheSize();
+    _loadAutoCheckSetting();
+  }
+
+  Future<void> _loadAutoCheckSetting() async {
+    final enabled = await UpdateService.isAutoCheckEnabled();
+    if (mounted) setState(() => _autoCheckUpdates = enabled);
+  }
+
+  Future<void> _setAutoCheckUpdates(bool enabled) async {
+    setState(() => _autoCheckUpdates = enabled);
+    await UpdateService.setAutoCheckEnabled(enabled);
   }
 
   Future<void> _loadCacheSize() async {
@@ -253,6 +265,21 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           : null,
                       showChevron: !_isCheckingForUpdates,
                       onTap: _isCheckingForUpdates ? null : _handleCheckForUpdates,
+                    ),
+                    _buildDivider(theme, isEInk: isEInk),
+                    _buildSettingsTile(
+                      context: context,
+                      theme: theme,
+                      isEInk: isEInk,
+                      icon: Icons.wifi_find_outlined,
+                      title: 'Check for Updates on Launch',
+                      subtitle: 'Contacts GitHub when the app starts. Nothing else is sent.',
+                      trailing: Switch(
+                        value: _autoCheckUpdates,
+                        onChanged: _setAutoCheckUpdates,
+                      ),
+                      showChevron: false,
+                      onTap: () => _setAutoCheckUpdates(!_autoCheckUpdates),
                     ),
                     _buildDivider(theme, isEInk: isEInk),
                     _buildSettingsTile(

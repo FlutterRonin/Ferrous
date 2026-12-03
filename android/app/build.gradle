@@ -49,10 +49,18 @@ android {
                 storeFile = file(keystoreProperties['storeFile'])
                 storePassword = keystoreProperties['storePassword']
             } else if (file('release.jks').exists()) {
-                keyAlias = 'ferrous'
-                keyPassword = 'ferrous_release_key'
+                // Passwords come from the environment (CI secrets), never from source control.
+                def storePass = System.getenv('KEYSTORE_PASSWORD')
+                if (!storePass) {
+                    throw new GradleException(
+                        'android/app/release.jks exists but KEYSTORE_PASSWORD is not set. ' +
+                        'Set KEYSTORE_PASSWORD (and KEY_ALIAS / KEY_PASSWORD if they differ), ' +
+                        'or use android/key.properties.')
+                }
+                keyAlias = System.getenv('KEY_ALIAS') ?: 'ferrous'
+                keyPassword = System.getenv('KEY_PASSWORD') ?: storePass
                 storeFile = file('release.jks')
-                storePassword = 'ferrous_release_key'
+                storePassword = storePass
             } else {
                 initWith(signingConfigs.debug)
             }
