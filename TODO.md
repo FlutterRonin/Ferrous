@@ -8,13 +8,13 @@ Tick items as you go: `- [ ]` → `- [x]`.
 
 ## P0: Data loss and crashes
 
-- [ ] ✔ **Batch delete can delete users' original files.** The "also delete files" checkbox starts ticked when any imported book is selected, so linked books' originals get deleted too. Default it to off for linked books, matching the single-book dialog. [library_screen.dart:1833](lib/features/library/library_screen.dart#L1833), [library_state.dart:507-511](lib/features/library/library_state.dart#L507-L511)
-- [ ] ✔ **MOBI books in non-English text (including Khmer) crash the app.** The table-of-contents window is cut at a byte position that can fall inside a multi-byte character. Snap the cut to a character boundary (`is_char_boundary`) or slice bytes. [mobi.rs:403-405](rust/src/api/mobi.rs#L403-L405)
-- [ ] **Any Rust panic kills the whole app.** Release builds use `panic = "abort"`. Switch to `unwind` so flutter_rust_bridge can turn panics into Dart errors. [Cargo.toml](rust/Cargo.toml) (`[profile.release]`)
-- [ ] **A missing PDFium library crashes the app.** Replace `.expect()` with an error that gets returned to Dart. [pdf.rs:102](rust/src/api/pdf.rs#L102)
-- [ ] **Latent panic in `insert_html_highlight`.** It slices by byte position using character counts. Nothing calls it today, so fix it or delete it. [tts_text.rs:144-150](rust/src/api/tts_text.rs#L144-L150)
-- [ ] ✔ **Cover generation overwrites reading progress.** It saves a copy of the book taken before the cover pass started. Re-read the book from the box just before `put`. [book_repository.dart:186-218](lib/data/repositories/book_repository.dart#L186-L218)
-- [ ] **A corrupt reader-settings box is deleted, wiping the user's reader settings.** Back it up or recover it instead. [reader_theme_repository.dart:29-35](lib/data/repositories/reader_theme_repository.dart#L29-L35)
+- [x] ✔ **Batch delete can delete users' original files.** The "also delete files" checkbox starts ticked when any imported book is selected, so linked books' originals get deleted too. Default it to off for linked books, matching the single-book dialog. [library_screen.dart:1833](lib/features/library/library_screen.dart#L1833), [library_state.dart:507-511](lib/features/library/library_state.dart#L507-L511)
+- [x] ✔ **MOBI books in non-English text (including Khmer) crash the app.** The table-of-contents window is cut at a byte position that can fall inside a multi-byte character. Snap the cut to a character boundary (`is_char_boundary`) or slice bytes. [mobi.rs:403-405](rust/src/api/mobi.rs#L403-L405)
+- [x] **Any Rust panic kills the whole app.** Release builds use `panic = "abort"`. Switch to `unwind` so flutter_rust_bridge can turn panics into Dart errors. [Cargo.toml](rust/Cargo.toml) (`[profile.release]`)
+- [x] **A missing PDFium library crashes the app.** Replace `.expect()` with an error that gets returned to Dart. [pdf.rs:102](rust/src/api/pdf.rs#L102)
+- [x] **Latent panic in `insert_html_highlight`.** It slices by byte position using character counts. Nothing calls it today, so fix it or delete it. [tts_text.rs:144-150](rust/src/api/tts_text.rs#L144-L150)
+- [x] ✔ **Cover generation overwrites reading progress.** It saves a copy of the book taken before the cover pass started. Re-read the book from the box just before `put`. [book_repository.dart:186-218](lib/data/repositories/book_repository.dart#L186-L218)
+- [x] **A corrupt reader-settings box is deleted, wiping the user's reader settings.** Back it up or recover it instead. [reader_theme_repository.dart:29-35](lib/data/repositories/reader_theme_repository.dart#L29-L35)
 
 ## P1: Broken features
 

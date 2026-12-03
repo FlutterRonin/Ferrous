@@ -47,7 +47,9 @@ chardetng = "0.1.9"
 lto = "fat"
 codegen-units = 1
 opt-level = "z"
-panic = "abort"
+# "unwind" (not "abort") so flutter_rust_bridge can catch a panic and surface it to Dart
+# as an exception. With "abort", any panic on malformed user input kills the whole app.
+panic = "unwind"
 strip = true
 
 # Guarantee correct AArch64 loop & NEON SIMD codegen for RAR + JPEG IDCT

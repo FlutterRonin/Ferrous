@@ -1,5 +1,8 @@
 ﻿import 'dart:async';
+import 'dart:io';
 import 'package:flutter/foundation.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:ferrous/core/services/diagnostic_logger.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:ferrous/data/models/reader_theme_config.dart';
 import 'package:ferrous/data/models/tts_highlight_style.dart';
@@ -25,8 +28,11 @@ class ReaderThemeRepository extends ChangeNotifier {
         _boxName,
         compactionStrategy: (entries, deletedEntries) => deletedEntries > 50,
       );
-    } catch (e) {
-      debugPrint('Error opening ReaderThemeConfig box: $e. Deleting and recreating box.');
+    } catch (e, stack) {
+      DiagnosticLogger.instance.logError('ReaderThemeRepository', e, stack);
+      // Keep a copy of the unreadable box before resetting it, so the user's reader
+      // settings can still be recovered (e.g. after fixing an adapter/schema mismatch).
+      await _backupBoxFile();
       try {
         await Hive.deleteBoxFromDisk(_boxName);
         _box = await Hive.openBox<ReaderThemeConfig>(
@@ -189,5 +195,25 @@ class ReaderThemeRepository extends ChangeNotifier {
 
   Future<void> setPublisherStyles(bool enabled) async {
     await updateConfig(_config.copyWith(usePublisherStyles: enabled));
+  }
+
+  /// Copies the on-disk box file to `reader_theme.hive.corrupt-<timestamp>` next to it.
+  /// Best effort: failures are logged and never block startup.
+  Future<void> _backupBoxFile() async {
+    try {
+      // Hive.initFlutter() with no subDir stores boxes in the app documents directory.
+      final dir = await getApplicationDocumentsDirectory();
+      final file = File('${dir.path}/$_boxName.hive');
+      if (!await file.exists()) return;
+      final backupPath =
+          '${file.path}.corrupt-${DateTime.now().millisecondsSinceEpoch}';
+      await file.copy(backupPath);
+      DiagnosticLogger.instance.log(
+        'ReaderThemeRepository',
+        'Unreadable reader settings box backed up to $backupPath before reset',
+      );
+    } catch (e, stack) {
+      DiagnosticLogger.instance.logError('ReaderThemeRepository', e, stack);
+    }
   }
 }
